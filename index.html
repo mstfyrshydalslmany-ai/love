@@ -265,7 +265,10 @@ let S = null, REV = -1, WRT = '', ROOM = null, ME = null, online = true;
 let lastStage = '', lastPanel = '', lastTop = '', spinSeen = null, spinUntil = 0, wheelSegsKey = '', curRot = 0;
 let chatSeen = 0, chatOpen = false, sound = ls.get('bb_sound', true);
 const myName = () => ls.get('bb_name', ''), myG = () => ls.get('bb_g', '');
-const BROKER = new URLSearchParams(location.search).get('broker') || 'wss://broker.hivemq.com:8884/mqtt';
+const QS = new URLSearchParams(location.search);
+const BROKERS = QS.get('broker') ? [QS.get('broker')] : ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081'];
+let BIDX = Math.min(Math.max(parseInt(QS.get('b') || '-1', 10), -1), BROKERS.length - 1);
+const roomQS = code => '?r=' + code + '&b=' + Math.max(BIDX, 0) + (QS.get('broker') ? '&broker=' + encodeURIComponent(QS.get('broker')) : '');
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 let client = null, TOPIC = '', KEY = null, MEDIA = {}, accepted = new Set(), inQ = Promise.resolve();
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -292,11 +295,11 @@ async function unseal(buf) {
 }
 function setNet(ok) { online = ok; const n = $('#netDot'); if (n) n.classList.toggle('off', !ok); }
 
-function connect() {
+function connect(idx) {
   return new Promise((res, rej) => {
     if (!window.mqtt) return rej(new Error('lib'));
     if (client) { try { client.end(true); } catch (e) {} }
-    const c = client = mqtt.connect(BROKER, { clean: true, connectTimeout: 9000, reconnectPeriod: 2000, keepalive: 30, clientId: 'bb_' + uid() });
+    const c = client = mqtt.connect(BROKERS[idx], { clean: true, connectTimeout: 7000, reconnectPeriod: 2000, keepalive: 30, clientId: 'bb_' + uid() });
     let done = false;
     c.on('connect', () => {
       setNet(true);
@@ -311,7 +314,7 @@ function connect() {
         else if (data && typeof data.u === 'string' && /^data:(image|audio|video)\/[a-z0-9.+;=-]+;base64,[A-Za-z0-9+/=]+$/i.test(data.u)) { MEDIA[topic.split('/').pop()] = data.u; const b = $('#msgs'); if (b) b.dataset.n = ''; if (S) renderChat(); }
       });
     });
-    setTimeout(() => { if (!done) { done = true; rej(new Error('timeout')); } }, 12000);
+    setTimeout(() => { if (!done) { done = true; try { c.end(true); } catch (e) {} rej(new Error('timeout')); } }, 8000);
   });
 }
 function publish(sub, obj) {
@@ -438,7 +441,7 @@ function setStage(html) {
 }
 
 function waitingHtml() {
-  const link = location.origin + location.pathname + '?r=' + ROOM;
+  const link = location.origin + location.pathname + roomQS(ROOM);
   return `<div class="panel" style="text-align:center;margin-top:10px">
     <div style="font-size:15px;color:var(--mute)">رمز الغرفة</div>
     <div class="code">${esc(fmtCode(ROOM))}</div>
@@ -672,8 +675,8 @@ document.addEventListener('click', e => {
   else if (a === 'resetYes') { closeModal(); act(d => { d.players.A.pts = 0; if (d.players.B) d.players.B.pts = 0; sys(d, 'انصفرت النقاط'); }); }
   else if (a === 'mClose') closeModal();
   else if (a === 'leave') leave();
-  else if (a === 'share') { const link = location.origin + location.pathname + '?r=' + ROOM; if (navigator.share) navigator.share({ title: 'بيني وبينك 💞', text: 'تعال/تعالي نلعب 💞 رمز الغرفة: ' + fmtCode(ROOM), url: link }).catch(() => {}); else copy(link); }
-  else if (a === 'copy') copy(location.origin + location.pathname + '?r=' + ROOM);
+  else if (a === 'share') { const link = location.origin + location.pathname + roomQS(ROOM); if (navigator.share) navigator.share({ title: 'بيني وبينك 💞', text: 'تعال/تعالي نلعب 💞 رمز الغرفة: ' + fmtCode(ROOM), url: link }).catch(() => {}); else copy(link); }
+  else if (a === 'copy') copy(location.origin + location.pathname + roomQS(ROOM));
   else if (a === 'chatOpen') openChat();
   else if (a === 'wDone' || a === 'wSkipBy') wEnd(a === 'wDone' ? 'done' : 'skip');
   else if (a === 'wSkip') wEnd('skip');
@@ -747,13 +750,15 @@ $('#bCreate').onclick = async () => {
   $('#bCreate').disabled = true; $('#lobbyErr').textContent = 'جاري تجهيز الغرفة…';
   try {
     const code = newCode(); await deriveRoom(code); S = null; REV = -1; accepted = new Set(); MEDIA = {};
-    await connect();
+    let ok = false;
+    for (let i = 0; i < BROKERS.length && !ok; i++) { try { $('#lobbyErr').textContent = 'جاري الاتصال… (' + (i + 1) + '/' + BROKERS.length + ')'; await connect(i); BIDX = i; ok = true; } catch (x) {} }
+    if (!ok) throw new Error('net');
     const st = newState(myName(), gSel), w = uid() + 'a';
     await publish('/s', { rev: 1, w, state: st });
     accepted.add(w); S = st; REV = 1; WRT = w;
     $('#lobbyErr').textContent = '';
     enter(code, 'A');
-  } catch (e) { $('#lobbyErr').textContent = 'ما گدرت أسوي غرفة، تأكد من الإنترنت وجرب مرة ثانية'; }
+  } catch (e) { $('#lobbyErr').textContent = 'ما گدرت أتصل بالخادم. جرب تطفي الـ VPN أو تبدّل بين الواي فاي وبيانات الموبايل'; }
   $('#bCreate').disabled = false;
 };
 $('#bJoin').onclick = () => joinRoom(cleanCode($('#inCode').value));
@@ -763,9 +768,14 @@ async function joinRoom(code) {
   $('#bJoin').disabled = true; $('#lobbyErr').textContent = 'جاري الدخول…';
   try {
     await deriveRoom(code); S = null; REV = -1; accepted = new Set(); MEDIA = {};
-    await connect();
-    for (let t = 0; t < 60 && !S; t++) await sleep(100);
-    if (!S) throw new Error('none');
+    const order = [...BROKERS.keys()].sort((a, b) => (b === BIDX) - (a === BIDX));
+    let anyNet = false;
+    for (const i of order) {
+      try { $('#lobbyErr').textContent = 'جاري الدخول… (' + (order.indexOf(i) + 1) + '/' + order.length + ')'; await connect(i); anyNet = true; } catch (x) { continue; }
+      for (let t = 0; t < 40 && !S; t++) await sleep(100);
+      if (S) { BIDX = i; break; }
+    }
+    if (!S) throw new Error(anyNet ? 'none' : 'net');
     $('#lobbyErr').textContent = '';
     const saved = ls.get('bb_room_' + code, null);
     if (saved && S.players[saved]) { enter(code, saved); return; }
@@ -777,13 +787,13 @@ async function joinRoom(code) {
     openModal(`<h3 style="margin-top:0">الغرفة بيها اثنين</h3><p style="color:var(--mute)">إذا أنت واحد منهم اختار اسمك:</p><div class="acts"><button class="btn ghost" id="who_A">${esc(S.players.A.name)}</button><button class="btn ghost" id="who_B">${esc(S.players.B.name)}</button></div>`);
     $('#who_A').onclick = () => { closeModal(); enter(code, 'A'); };
     $('#who_B').onclick = () => { closeModal(); enter(code, 'B'); };
-  } catch (e) { if (client) { try { client.end(true); } catch (x) {} client = null; } $('#lobbyErr').textContent = 'الغرفة مو موجودة، تأكد من الرمز أو الإنترنت'; }
+  } catch (e) { if (client) { try { client.end(true); } catch (x) {} client = null; } $('#lobbyErr').textContent = e.message === 'net' ? 'ما گدرت أتصل بالخادم. جرب تطفي الـ VPN أو تبدّل بين الواي فاي وبيانات الموبايل' : 'الغرفة مو موجودة، تأكد من الرمز'; }
   finally { $('#bJoin').disabled = false; }
 }
 function enter(code, me) {
   ROOM = code; ME = me; ls.set('bb_room_' + code, me); ls.set('bb_last', code);
   chatSeen = S.chat.length;
-  history.replaceState(null, '', location.pathname + '?r=' + code + (new URLSearchParams(location.search).get('broker') ? '&broker=' + encodeURIComponent(BROKER) : ''));
+  history.replaceState(null, '', location.pathname + roomQS(code));
   render(); initAudio();
 }
 function leave() { if (client) { try { client.end(true); } catch (e) {} client = null; } ROOM = null; S = null; REV = -1; ME = null; lastStage = lastPanel = lastTop = ''; spinSeen = null; history.replaceState(null, '', location.pathname); show('vLobby'); closeChat(); }
