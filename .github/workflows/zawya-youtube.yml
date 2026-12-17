@@ -1,0 +1,30 @@
+name: Zawya YouTube upload
+on:
+  push:
+    branches: [media]
+    paths: ['zawya/yt-queue/*.json']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: media, lfs: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install google-api-python-client google-auth requests
+      - name: Upload queued videos
+        env:
+          YT_CLIENT_ID: ${{ secrets.ZAWYA_YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.ZAWYA_YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.ZAWYA_YT_REFRESH_TOKEN }}
+          ZAWYA_CHANNEL_ID: ${{ secrets.ZAWYA_YT_CHANNEL_ID }}
+        run: python zawya/yt_upload.py
+      - name: Commit results
+        run: |
+          git config user.name zawya-bot && git config user.email zawya-bot@users.noreply.github.com
+          git add zawya/yt-queue zawya/yt-done || true
+          git commit -m "zawya: youtube upload results" || true
+          git push || true
