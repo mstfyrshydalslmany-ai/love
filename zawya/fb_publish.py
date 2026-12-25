@@ -143,9 +143,20 @@ def main():
         push('zawya: facebook status')
         sys.exit('Secret ZAWYA_FB_PAGE_TOKEN is missing')
     try:
+        is_zawya = lambda n: MUST in n or 'zawya' in n.lower()
         me = call(f'{GRAPH}/me?fields=id,name')
-        if MUST not in me.get('name', '') and 'zawya' not in me.get('name', '').lower():
-            raise RuntimeError(f"token belongs to «{me.get('name')}», not to the Zawya Page")
+        if not is_zawya(me.get('name', '')):
+            # Maybe the owner's own (user) token: take the Zawya Page's token from it.
+            try:
+                pages = call(f'{GRAPH}/me/accounts?fields=id,name,access_token&limit=100').get('data', [])
+            except RuntimeError:
+                pages = []
+            pages = [p for p in pages if is_zawya(p.get('name', '')) and p.get('access_token')]
+            if len(pages) != 1:
+                raise RuntimeError(f"token belongs to «{me.get('name')}» and gives {len(pages)} Zawya Pages")
+            globals()['TOKEN'] = pages[0]['access_token']
+            print('::add-mask::' + TOKEN)
+            me = {'id': pages[0]['id'], 'name': pages[0]['name']}
     except Exception as e:
         save(S, {'ok': False, 'why': clean(e), 'checked': now().isoformat()})
         push('zawya: facebook status')
