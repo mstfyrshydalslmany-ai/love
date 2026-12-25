@@ -1,0 +1,43 @@
+name: Zawya Facebook reels
+on:
+  push:
+    branches: [media]
+    paths: ['zawya/fb-queue/**']
+permissions:
+  contents: write
+concurrency:
+  group: zawya-facebook
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: media
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /zawya/*.py
+            /zawya/*-cover.jpg
+            /zawya/fb-queue/
+            /zawya/fb-done/
+            /zawya/fb-status.json
+      - name: Fetch only the queued videos
+        run: |
+          command -v ffprobe >/dev/null || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg; }
+          git config user.name zawya-bot
+          git config user.email zawya-bot@users.noreply.github.com
+          python3 - <<'PY'
+          import glob, json, subprocess
+          for f in glob.glob('zawya/fb-queue/*.json'):
+              try: v = json.load(open(f, encoding='utf-8'))['video']
+              except Exception: continue
+              if v.startswith('zawya/') and '..' not in v:
+                  subprocess.run(['git', 'sparse-checkout', 'add', '/' + v])
+          PY
+      - name: Publish with the AI-content label
+        env:
+          ZAWYA_FB_PAGE_TOKEN: ${{ secrets.ZAWYA_FB_PAGE_TOKEN }}
+        run: python3 zawya/fb_publish.py
