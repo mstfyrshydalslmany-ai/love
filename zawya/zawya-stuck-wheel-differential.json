@@ -9,5 +9,5 @@
   "شلون يشتغل"
  ],
  "ready": false,
- "slot": "2026-12-30 18:00 Asia/Baghdad (YouTube + Instagram via Buffer; Facebook skipped: page key missing)"
+ "slot": "2026-12-30 18:00 Asia/Baghdad (Instagram via Buffer: scheduled, OK. YouTube: NOT scheduled, the Zawya YouTube channel is no longer in Buffer (seen 2026-12-27 21:10); upload pending via Windsor 217813, planned 2026-12-29 after 11:00 Baghdad, publish_at 2026-12-30T18:00:00+03:00. Check get_action_history first, never upload twice. Facebook skipped: page key missing)"
 }
