@@ -8,5 +8,6 @@
   "انقطاع الكهرباء",
   "مطبخ"
  ],
- "ready": true
+ "ready": false,
+ "slot": "2027-01-03 18:00 Asia/Baghdad (Instagram via Buffer: scheduled, OK, post 6b32bb7fb3ada3398680752e. YouTube: NOT scheduled yet, the Zawya YouTube channel is not in Buffer; upload pending via Windsor 217813, planned 2026-12-31 after 11:00 Baghdad, publish_at 2027-01-03T18:00:00+03:00. Check get_action_history first, never upload twice. Facebook skipped: page key missing)"
 }
