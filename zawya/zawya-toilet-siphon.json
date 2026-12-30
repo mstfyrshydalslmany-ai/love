@@ -9,5 +9,5 @@
   "توفير الماي"
  ],
  "ready": false,
- "slot": "2027-01-01 18:00 Asia/Baghdad (Instagram via Buffer: scheduled, OK. YouTube: NOT scheduled, the Zawya YouTube channel is no longer in Buffer (seen 2026-12-27 21:10); upload pending via Windsor 217813, planned 2026-12-30 after 11:00 Baghdad, publish_at 2027-01-01T18:00:00+03:00. Check get_action_history first, never upload twice. Facebook skipped: page key missing)"
+ "slot": "2027-01-01 18:00 Asia/Baghdad (Instagram via Buffer: scheduled, OK. YouTube: NOT scheduled. Seen 2026-12-30 11:04: Windsor now allows 1 upload a WEEK, next one Monday 2027-01-04 11:00 Baghdad; the Zawya YouTube channel is not in Buffer; the GitHub YouTube uploader failed on 2026-12-22 because its refresh token secret is missing. If the channel is back in Buffer, schedule it there. Never upload twice. Facebook skipped: page key missing)"
 }
