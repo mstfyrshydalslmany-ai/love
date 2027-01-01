@@ -1,0 +1,28 @@
+{
+ "date": "2027-01-01",
+ "name": "2027-01-01-order-for-two",
+ "public": true,
+ "title": "The Drive-Thru Voice Knows How Many People Are Inside",
+ "cover": "IT ORDERED FOR TWO",
+ "form": "وقت",
+ "hook": "حدث",
+ "twist": "إنسان",
+ "ending": "كلمة",
+ "danger": "إنسان",
+ "place": "drive-thru",
+ "time": "ليل",
+ "lead": "مرة",
+ "cover_look": "شريط",
+ "cover_comp": "وجه وكائن",
+ "fx": [
+  "m:calendar-week",
+  "p:lock-key",
+  "f:ice",
+  "p:phone",
+  "n:key",
+  "p:headset"
+ ],
+ "first": "Something on the roof just ordered for two.",
+ "last": "to go.",
+ "script": "Something on the roof just ordered for two. Maya works alone. But when she hands up one bag, it knocks on the glass. Two fingers. There's a car at her window, too. Engine running, nobody in it. But the seat belt's still swinging. All week, it's been one bag a night. One worker, one bag, and it leaves. Tonight, it won't leave. Because now there's a second hand. So that's it, she figures. Two of them up there, and they're hungry. But neither one reaches for the food. So she slams the window and locks it. Back door, locked. Front door, locked. Nothing's getting in. But the voice is still in her headset. One at the window... One in the freezer. She never opened the freezer. But the door's wide open, and the cold's already on the floor. It's empty. Shelves. Boxes. Her own breath. Until the voice says, one in the kitchen. So she goes for her phone. The charger's right there by the window. The phone isn't. So she looks around. Fryers, off. Grill, off. Nobody standing there. But one pan is swinging on its hook. So she runs for the back door. But the key's gone from the lock. She left it right there. One at the counter. The counter's ten feet away, and the front door's on the other side of it. So she backs up until the window's cold on her shoulders. But behind her, both hands are hitting the glass. It could break that window. It doesn't. One long finger taps the lock. And waits. But the pounding stops. The hands turn over, palms up. It's almost kind. Like and subscribe. And count the people in that window. One... Two. The driver's been inside since before she locked the doors. And he's got her phone. So Maya hits the lock. He gets her sleeve. But the long hands get the rest of her. It sets her down. It slides the window shut. And it locks it, with him inside. Her headset clicks. One... to go."
+}
